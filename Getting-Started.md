@@ -63,7 +63,8 @@ module API::Lists
     step Contract::Validate()
     # Copy the Form Object attributes back to the ActiveRecord model.
     step Contract::Sync(model_key: :entry)
-    # Persist the ActiveRecord model.
+    # Persist the ActiveRecord model... we only get here if everything else
+    # had a truthy return.
     step :persist
 
     def setup_new_entry(state)
