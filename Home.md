@@ -1,6 +1,6 @@
 Operational is a small gem designed to help organize a complex business domain into a consistent and functional interface of immutable, stateless, and repeatable Operations. It introduces a number of concepts that help to keep your code focused, decoupled and organized.
 
-### Guides an
+### Guides
 
 * [[Getting Started]]
 * [[Concepts]]
