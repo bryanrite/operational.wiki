@@ -1,12 +1,34 @@
 Operational is meant to enhance your Rails application, it can be included in your application and only used where you want it.
 
-## 1. Start by including Operational in your Gemfile:
+## Concepts
+
+The main concepts introduced by Operational are:
+
+#### Operations
+
+Operations are an orchestrator, or wrapper, around a business process. They don't _do_ a lot themselves but provide an interface for executing all the business logic in an action while keeping the data persistence and service objects isolated and decoupled.
+
+#### Railway Oriented/Monad Programming
+
+A functional way to define the business logic steps in an action, simplifying the handling of happy paths and failure paths in easy to understand tracks. You define steps that execute in order, the result of the step (truthy or falsey) moves execution to the success or failure tracks. Reduce complicated conditionals with explicit methods.
+
+#### Functional State
+
+The idea that each step in an operation receives parameters from the previous step, much like Unix pipe passing output from one command to the next. This state is a single hash that allows you to encapsulate all the information an operation might need, like `current_user`, `params`, or `remote_ip` and provide it in a single point of access. It is mutable within the execution of the operation, so steps may add to it, but immutable at the end of the operation.
+
+#### Form Objects
+
+A pattern to help decouple data persistence from your view layer. They allow you to define a form or API that may touch many different ActiveRecord models without needing to couple those models together. Validation can be done in the form, where it is more contextually appropriate, rather than on the model. Form Objects more securely define what attributes a request may submit without the need for `StrongParameters`, as they are not directly database backed and do not suffer from mass assignment issues StrongParameters tries to solve.
+
+## Trying it Out
+
+### 1. Start by including Operational in your Gemfile:
 
 ```ruby
 gem "operational"
 ```
 
-## 2. Create a Form Object. 
+### 2. Create a Form Object. 
 
 A Form Object allows you to decouple your UI and API from the persistence/database. It is much the same as a regular ActiveRecord model, but it is not limited to a single one. You can present forms and endpoints with any params without coupling multiple models together.
 
@@ -26,7 +48,7 @@ end
 
 See [[Form Objects]] for more information.
 
-## 3. Create an operation.
+### 3. Create an operation.
 
 An operation sits between a controller and an ActiveRecord model (or any other business process). It _orchestrates_ the action by executing steps in order. Here we setup a new ActiveRecord model to be persisted, instantiate the Form Object we built in step 2, validate it, sync the attributes from the form back to the ActiveRecord model and finally persist the changes.
 
@@ -51,7 +73,7 @@ module Lists
 
 See [[Operations]] for more information.
 
-## 4. Run the Operation
+### 4. Run the Operation
 
 An operation can be run from anything, an async job process, the console, etc. but primarily you will use them in controllers. They replace the logic within a controller. Here we mix-in the `Operational::Controller` module and use the `run` method to execute the operation and set the instance variable `@state`, so the results of your operation can be used in the controller or views.
 
