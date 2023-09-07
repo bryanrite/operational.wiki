@@ -1,4 +1,4 @@
-Operational is meant to enhance your Rails application, it can be included in your application and only used where you want it.
+Operational is meant to enhance your Rails application, it can be included in your application and only used where you want it. You don't have to start your application with Operational, its designed to fit in when you start to need it.
 
 ## Concepts
 
