@@ -9,7 +9,7 @@ Operational is a small gem designed to help organize a complex business domain i
 * [[Controller Mixin]]
 * [[Examples]]
 
-### Additional Reading:
+### Additional Reading
 
 * Read more about the motivations for Operational: [bryanrite.com/simplifying-complex-rails-apps-with-operations](https://bryanrite.com/simplifying-complex-rails-apps-with-operations/)
 
