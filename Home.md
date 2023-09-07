@@ -3,6 +3,7 @@ Operational is a small gem designed to help organize a complex business domain i
 ### Guides an
 
 * [[Getting Started]]
+* [[Concepts]]
 * [[Operations]]
 * [[Form Objects]]
 * [[Controller Mixin]]
