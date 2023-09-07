@@ -33,8 +33,8 @@ gem "operational"
 A Form Object allows you to decouple your UI and API from the persistence/database. It is much the same as a regular ActiveRecord model, but it is not limited to a single one. You can present forms and endpoints with any params without coupling multiple models together.
 
 ```ruby
-module Lists
-  class CreateForm < Operational::Form
+module API::Lists
+  class ListForm < Operational::Form
     # Define attributes and type that this form will accept. Replaces the implicitly
     # defined ActiveRecord attributes with an explicit list not coupled to any model.
     # Strong Parameters is no longer required.
@@ -50,15 +50,20 @@ See [[Form Objects]] for more information.
 
 ### 3. Create an operation.
 
-An operation sits between a controller and an ActiveRecord model (or any other business process). It _orchestrates_ the action by executing steps in order. Here we setup a new ActiveRecord model to be persisted, instantiate the Form Object we built in step 2, validate it, sync the attributes from the form back to the ActiveRecord model and finally persist the changes.
+An operation sits between a controller and an ActiveRecord model (or any other business process). It _orchestrates_ the action by executing steps in order. It delegates to methods, classes or Procs to execute each step in the railway. The result of each step controls the path to the next step, allowing you to easily halt, pass, or recover without messy conditionals. State is passed to each step, allowing your operation to build a consistent, rich result passed back up to the controller and view that isn't limited to a single model.
 
 ```ruby
-module Lists
+module API::Lists
   class CreateOperation < Operational::Operation
+    # Create the ActiveRecord model that will eventually be persisted.
     step :setup_new_entry
-    step Contract::Build(contract: CreateForm, model_key: :entry)
+    # Instantiate the Form Object (what we defined in step 2).
+    step Contract::Build(contract: ListForm, model_key: :entry)
+    # Apply parameters and validate the Form Object
     step Contract::Validate()
+    # Copy the Form Object attributes back to the ActiveRecord model.
     step Contract::Sync(model_key: :entry)
+    # Persist the ActiveRecord model.
     step :persist
 
     def setup_new_entry(state)
@@ -81,6 +86,9 @@ An operation can be run from anything, an async job process, the console, etc. b
 class ListsController < ActionController::Base
   include Operational::Controller
 
+  # By default, the run command seeds the operation's state with the current_user and
+  # params (ActionController::Parameters or a Hash) from the controller.
+
   def create
     if run Lists::CreateOperation
       return redirect_to todo_path(@state[:entry].id), notice: "Created Successfully."
@@ -95,8 +103,8 @@ See [[Controller Mixin]] for more information.
 
 ## Thats it.
 
-Explore more of this wiki, especially [[Concepts]] and [[Examples]] if some of these concepts are new to you, or dive right into [[Operations]] to see all that you can do.
+Explore more of this wiki and the [[Examples]] if some of these concepts are new to you, or dive right into [[Operations]] to see all that you can do.
 
 ---
 
-Next: [[Concepts]]
+Next: [[Operations]]
