@@ -95,6 +95,9 @@ class ListsController < ActionController::Base
       return redirect_to todo_path(@state[:entry].id), notice: "Created Successfully."
     else
       render :new
+      # The UI can reference @state["contract"] which is the Form Object. It is an ActiveModel
+      # object and responds to errors hashes and all other Rails form helpers.
+      # ie. @state["contract"].errors.full_messages
     end
   end
 end
